@@ -82,16 +82,28 @@ export default function Footer() {
           </div>
 
           <div className="md:col-span-3 space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-white/40">Trust & Transparency</h4>
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-white/40">Support & Admin</h4>
             <ul className="space-y-2.5 text-sm text-white/75">
+              <li>
+                <button onClick={() => dispatch(navigateTo('feedback'))} className="hover:text-white transition-colors cursor-pointer">
+                  Give Feedback
+                </button>
+              </li>
+              <li>
+                <button onClick={() => dispatch(navigateTo('business'))} className="hover:text-white transition-colors cursor-pointer">
+                  Business & Partnerships
+                </button>
+              </li>
+              <li>
+                <button onClick={() => dispatch(navigateTo('admin'))} className="hover:text-white transition-colors cursor-pointer">
+                  Admin Pages
+                </button>
+              </li>
               <li>
                 <button onClick={() => dispatch(navigateTo('about'))} className="inline-flex items-center gap-1 hover:text-white transition-colors cursor-pointer">
                   <span>Our Methodology</span>
                   <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
                 </button>
-              </li>
-              <li className="text-xs text-white/45 leading-relaxed pt-1">
-                Prices shown on homepage previews are illustrative demo snapshots verified against Indian retail catalogs.
               </li>
             </ul>
           </div>

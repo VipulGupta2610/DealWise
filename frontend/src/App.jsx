@@ -22,6 +22,8 @@ import ProductDetailPage from './components/product/ProductDetailPage'
 import DealsPage from './components/deals/DealsPage'
 import UserDashboard from './components/dashboard/UserDashboard'
 import AdminDashboard from './components/admin/AdminDashboard'
+import FeedbackPage from './components/support/FeedbackPage'
+import BusinessQueryPage from './components/support/BusinessQueryPage'
 import AuthModal from './components/modals/AuthModal'
 import PriceAlertModal from './components/modals/PriceAlertModal'
 import ShareModal from './components/modals/ShareModal'
@@ -33,7 +35,7 @@ export default function App() {
   useEffect(() => {
     const parseHash = () => {
       const hash = window.location.hash.replace('#', '').trim()
-      if (['home', 'search', 'deals', 'dashboard', 'admin', 'about', 'product'].includes(hash)) {
+      if (['home', 'search', 'deals', 'dashboard', 'admin', 'about', 'product', 'feedback', 'business'].includes(hash)) {
         dispatch(navigateTo(hash))
       }
     }
@@ -84,6 +86,8 @@ export default function App() {
             {currentView === 'deals' && <DealsPage />}
             {currentView === 'dashboard' && <UserDashboard />}
             {currentView === 'admin' && <AdminDashboard />}
+            {currentView === 'feedback' && <FeedbackPage />}
+            {currentView === 'business' && <BusinessQueryPage />}
 
             {currentView === 'about' && (
               <div className="pt-20">

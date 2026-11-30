@@ -31,7 +31,8 @@ export default function Navbar() {
   const navItems = [
     { id: 'search', label: 'Compare' },
     { id: 'deals', label: 'Verified Deals' },
-    { id: 'about', label: 'Methodology' },
+    { id: 'feedback', label: 'Feedback' },
+    { id: 'business', label: 'Business' },
   ]
 
   const handleNav = (view) => {
@@ -191,6 +192,9 @@ export default function Navbar() {
                   { id: 'search', label: 'Compare Products' },
                   { id: 'deals', label: 'Verified Deals' },
                   { id: 'dashboard', label: `Watchlist (${wishlist.length})` },
+                  { id: 'feedback', label: 'Feedback' },
+                  { id: 'business', label: 'Business Inquiries' },
+                  { id: 'admin', label: 'Admin Console' },
                   { id: 'about', label: 'Methodology' },
                 ].map((item) => (
                   <button
