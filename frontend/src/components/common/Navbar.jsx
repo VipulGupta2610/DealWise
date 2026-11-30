@@ -1,99 +1,245 @@
+import { useState, useEffect } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
-import { motion } from 'framer-motion'
-import { ShieldCheck, Share2, Bookmark, Sparkles } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Menu, X, Heart, Search, User, ArrowUpRight, ShieldCheck } from 'lucide-react'
+import { navigateTo, selectCurrentView } from '../../app/comparisonSlice'
 import {
-  selectSavedAlerts,
-  setWatchlistDrawerOpen,
-  setAndroidShareSheetModalOpen,
+  selectWishlist,
+  selectCurrentUser,
+  selectIsAuthenticated,
+  selectIsMobileMenuOpen,
+  setMobileMenuOpen,
+  setAuthModalOpen,
 } from '../../app/watchlistSlice'
+import { cn } from '../../utils/cn'
 
 export default function Navbar() {
   const dispatch = useDispatch()
-  const savedAlerts = useSelector(selectSavedAlerts)
+  const currentView = useSelector(selectCurrentView)
+  const wishlist = useSelector(selectWishlist)
+  const currentUser = useSelector(selectCurrentUser)
+  const isAuthenticated = useSelector(selectIsAuthenticated)
+  const isMobileMenuOpen = useSelector(selectIsMobileMenuOpen)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  const navItems = [
+    { id: 'search', label: 'Compare' },
+    { id: 'deals', label: 'Verified Deals' },
+    { id: 'about', label: 'Methodology' },
+  ]
+
+  const handleNav = (view) => {
+    dispatch(navigateTo(view))
+    dispatch(setMobileMenuOpen(false))
+  }
 
   return (
-    <header className="sticky top-0 z-40 w-full px-4 sm:px-6 pt-3 pb-2 transition-all">
-      <div className="max-w-6xl mx-auto">
-        <nav className="surface-card-subtle rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3 flex items-center justify-between gap-3 shadow-2xl border border-white/[0.08] relative overflow-hidden backdrop-blur-2xl">
-          {/* Subtle top edge specular highlight */}
-          <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
+    <>
+      <motion.header
+        initial={{ y: -20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        className="fixed top-0 inset-x-0 z-50 px-4 sm:px-6 lg:px-8 pt-4 pointer-events-none"
+      >
+        <div
+          className={cn(
+            'max-w-7xl mx-auto pointer-events-auto rounded-full transition-all duration-300 px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between',
+            scrolled
+              ? 'glass-nav shadow-[0_12px_40px_-10px_rgba(11,11,15,0.12)]'
+              : 'bg-white/75 backdrop-blur-xl border border-black/[0.06]'
+          )}
+        >
+          {/* Left: Brand */}
+          <button
+            onClick={() => handleNav('home')}
+            className="flex items-center gap-2.5 group focus-ring cursor-pointer"
+          >
+            <div className="w-8 h-8 rounded-full bg-[#0B0B0F] flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3L21 12L12 21L3 12L12 3Z" fill="#5046E5" />
+                <circle cx="12" cy="12" r="3" fill="#10B981" />
+              </svg>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="font-sans-display font-extrabold text-lg sm:text-xl tracking-tight text-[#0B0B0F]">
+                DealWise
+              </span>
+              <span className="hidden xl:inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#059669] bg-[#059669]/10 px-2 py-0.5 rounded-full">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#059669]" />
+                Zero-Bias
+              </span>
+            </div>
+          </button>
 
-          {/* Brand Logo & Tagline */}
-          <div className="flex items-center gap-3">
-            <div className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-emerald-500/20 via-zinc-900 to-zinc-950 border border-emerald-500/30 shadow-[0_0_20px_rgba(16,185,129,0.2)]">
-              {/* Custom geometric logo icon */}
-              <div className="relative">
-                <svg
-                  className="w-5 h-5 text-emerald-400 transform -rotate-6"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+          {/* Center: Minimal Nav Links (Desktop) */}
+          <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
+            {navItems.map((item) => {
+              const isActive = currentView === item.id
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => handleNav(item.id)}
+                  className={cn(
+                    'relative px-4 py-2 text-sm font-semibold rounded-full transition-colors cursor-pointer',
+                    isActive
+                      ? 'text-[#0B0B0F]'
+                      : 'text-[#525260] hover:text-[#0B0B0F]'
+                  )}
                 >
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                </svg>
-                <div className="absolute -bottom-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-zinc-900" />
-              </div>
-            </div>
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-pill"
+                      transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                      className="absolute inset-0 rounded-full bg-black/[0.06] -z-10"
+                    />
+                  )}
+                  {item.label}
+                </button>
+              )
+            })}
+          </nav>
 
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-sans-display font-extrabold text-base sm:text-lg tracking-tight text-white flex items-center">
-                  Deal<span className="text-emerald-400">Wise</span>
-                </span>
-                <span className="hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-bold tracking-widest uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  IN
-                </span>
-              </div>
-              <p className="text-[11px] text-zinc-400 hidden md:block">
-                Consumer-Advocate Engine
-              </p>
-            </div>
-          </div>
-
-          {/* Zero-Bias Status Pill (Central) */}
-          <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.08] text-xs text-zinc-300">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            <span className="font-medium text-zinc-200">Zero-Bias Protocol</span>
-            <span className="text-zinc-500">•</span>
-            <span className="text-zinc-400">0 Ads</span>
-            <span className="text-zinc-500">•</span>
-            <span className="text-zinc-400">Honest Net Prices</span>
-          </div>
-
-          {/* Right Action Controls */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            {/* Android Share Sheet Guide Trigger */}
+          {/* Right: Search, Watchlist, Account */}
+          <div className="flex items-center gap-2">
             <button
-              onClick={() => dispatch(setAndroidShareSheetModalOpen(true))}
-              className="group flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] hover:border-white/[0.16] text-xs font-medium text-zinc-300 hover:text-white transition-all"
-              title="Learn how Android Share-Sheet works"
+              onClick={() => handleNav('search')}
+              aria-label="Search products"
+              className="hidden sm:flex items-center justify-center w-9 h-9 rounded-full text-[#4A4A58] hover:text-[#0B0B0F] hover:bg-black/[0.05] transition-colors cursor-pointer"
             >
-              <Share2 className="w-3.5 h-3.5 text-emerald-400 transition-transform group-hover:scale-110" strokeWidth={1.5} />
-              <span className="hidden sm:inline">Android Share-Sheet</span>
-              <span className="sm:hidden text-[11px]">Share-Sheet</span>
+              <Search className="w-4 h-4" strokeWidth={1.75} />
             </button>
 
-            {/* Watchlist Slide-over Trigger */}
             <button
-              onClick={() => dispatch(setWatchlistDrawerOpen(true))}
-              className="relative group flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/25 hover:border-emerald-500/40 text-xs font-semibold text-emerald-300 hover:text-emerald-200 transition-all shadow-[0_0_15px_rgba(16,185,129,0.15)]"
+              onClick={() => handleNav('dashboard')}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-[#0B0B0F] bg-black/[0.04] hover:bg-black/[0.08] border border-black/[0.06] transition-all cursor-pointer"
             >
-              <Bookmark className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <Heart className="w-3.5 h-3.5 text-[#E11D48]" strokeWidth={2} />
               <span>Watchlist</span>
-              <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-emerald-400 text-zinc-950 font-mono-numbers text-[11px] font-bold">
-                {savedAlerts.length}
+              <span className="font-mono-numbers text-xs px-1.5 py-0.5 rounded-full bg-white text-[#0B0B0F] border border-black/[0.06]">
+                {wishlist.length}
               </span>
             </button>
+
+            {isAuthenticated && currentUser ? (
+              <button
+                onClick={() => handleNav('dashboard')}
+                className="hidden md:flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-[#0B0B0F] text-white text-xs font-semibold hover:bg-[#1E1E28] transition-colors cursor-pointer"
+              >
+                <span className="w-6 h-6 rounded-full bg-[#5046E5] flex items-center justify-center text-[11px] font-bold">
+                  {currentUser.avatar}
+                </span>
+                <span>{currentUser.name.split(' ')[0]}</span>
+              </button>
+            ) : (
+              <button
+                onClick={() => dispatch(setAuthModalOpen(true))}
+                className="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0B0B0F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1E1E28] transition-colors cursor-pointer"
+              >
+                <span>Sign In</span>
+                <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
+              </button>
+            )}
+
+            {/* Mobile Menu Toggle */}
+            <button
+              onClick={() => dispatch(setMobileMenuOpen(!isMobileMenuOpen))}
+              aria-label="Toggle menu"
+              className="md:hidden w-9 h-9 rounded-full flex items-center justify-center bg-black/[0.05] text-[#0B0B0F] cursor-pointer"
+            >
+              {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
           </div>
-        </nav>
-      </div>
-    </header>
+        </div>
+      </motion.header>
+
+      {/* Mobile Drawer */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm md:hidden"
+            onClick={() => dispatch(setMobileMenuOpen(false))}
+          >
+            <motion.div
+              initial={{ y: -24, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -24, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 28 }}
+              onClick={(e) => e.stopPropagation()}
+              className="mt-20 mx-4 rounded-3xl bg-white border border-black/[0.08] p-6 shadow-2xl space-y-4"
+            >
+              <div className="flex items-center justify-between pb-3 border-b border-black/[0.06]">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#787887]">
+                  Navigation
+                </span>
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#059669]">
+                  <ShieldCheck className="w-3.5 h-3.5" /> Zero-Bias Platform
+                </span>
+              </div>
+
+              <div className="space-y-1">
+                {[
+                  { id: 'home', label: 'Home' },
+                  { id: 'search', label: 'Compare Products' },
+                  { id: 'deals', label: 'Verified Deals' },
+                  { id: 'dashboard', label: `Watchlist (${wishlist.length})` },
+                  { id: 'about', label: 'Methodology' },
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => handleNav(item.id)}
+                    className={cn(
+                      'w-full flex items-center justify-between px-4 py-3 rounded-2xl text-left text-base font-semibold transition-colors cursor-pointer',
+                      currentView === item.id
+                        ? 'bg-[#0B0B0F] text-white'
+                        : 'text-[#0B0B0F] hover:bg-[#F7F6F2]'
+                    )}
+                  >
+                    <span>{item.label}</span>
+                    <ArrowUpRight className="w-4 h-4 opacity-50" />
+                  </button>
+                ))}
+              </div>
+
+              <div className="pt-3 border-t border-black/[0.06]">
+                {isAuthenticated && currentUser ? (
+                  <button
+                    onClick={() => handleNav('dashboard')}
+                    className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#F7F6F2] text-[#0B0B0F] font-semibold cursor-pointer"
+                  >
+                    <span className="w-8 h-8 rounded-full bg-[#5046E5] text-white flex items-center justify-center text-xs font-bold">
+                      {currentUser.avatar}
+                    </span>
+                    <div className="text-left">
+                      <div className="text-sm font-bold">{currentUser.name}</div>
+                      <div className="text-xs text-[#787887]">{currentUser.email}</div>
+                    </div>
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => {
+                      dispatch(setMobileMenuOpen(false))
+                      dispatch(setAuthModalOpen(true))
+                    }}
+                    className="w-full py-3 rounded-2xl bg-[#0B0B0F] text-white font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <User className="w-4 h-4" />
+                    <span>Sign In / Demo Account</span>
+                  </button>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   )
 }
-

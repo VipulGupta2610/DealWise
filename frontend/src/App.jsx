@@ -1,91 +1,110 @@
-import { useSelector } from 'react-redux'
-import { selectActiveProduct } from './app/comparisonSlice'
+import { useEffect } from 'react'
+import { useSelector, useDispatch } from 'react-redux'
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion'
+import {
+  selectCurrentView,
+  navigateTo,
+} from './app/comparisonSlice'
 import Navbar from './components/common/Navbar'
+import Footer from './components/common/Footer'
 import Toast from './components/common/Toast'
-import HeroCommandBar from './components/hero/HeroCommandBar'
-import FakeSaleVerdictCard from './components/verdict/FakeSaleVerdictCard'
-import EffectivePriceMatrix from './components/stores/EffectivePriceMatrix'
-import RetentionActionBar from './components/viral/RetentionActionBar'
-import StoryShareModal from './components/viral/StoryShareModal'
-import AndroidShareSheetModal from './components/viral/AndroidShareSheetModal'
-import WatchlistDrawer from './components/watchlist/WatchlistDrawer'
-import { ShieldCheck, Lock, Sparkles, Heart } from 'lucide-react'
+import HeroSection from './components/home/HeroSection'
+import TrendingCategories from './components/home/TrendingCategories'
+import TrendingProducts from './components/home/TrendingProducts'
+import DealsSection from './components/home/DealsSection'
+import PriceIntelligencePreview from './components/home/PriceIntelligencePreview'
+import HowItWorks from './components/home/HowItWorks'
+import WhyPlatform from './components/home/WhyPlatform'
+import AboutMission from './components/home/AboutMission'
+import CallToAction from './components/home/CallToAction'
+import SearchResultsPage from './components/search/SearchResultsPage'
+import ProductDetailPage from './components/product/ProductDetailPage'
+import DealsPage from './components/deals/DealsPage'
+import UserDashboard from './components/dashboard/UserDashboard'
+import AdminDashboard from './components/admin/AdminDashboard'
+import AuthModal from './components/modals/AuthModal'
+import PriceAlertModal from './components/modals/PriceAlertModal'
+import ShareModal from './components/modals/ShareModal'
 
 export default function App() {
-  const activeProduct = useSelector(selectActiveProduct)
+  const dispatch = useDispatch()
+  const currentView = useSelector(selectCurrentView)
+
+  useEffect(() => {
+    const parseHash = () => {
+      const hash = window.location.hash.replace('#', '').trim()
+      if (['home', 'search', 'deals', 'dashboard', 'admin', 'about', 'product'].includes(hash)) {
+        dispatch(navigateTo(hash))
+      }
+    }
+
+    parseHash()
+    window.addEventListener('hashchange', parseHash)
+    return () => window.removeEventListener('hashchange', parseHash)
+  }, [dispatch])
 
   return (
-    <div className="min-h-screen bg-[#09090B] text-zinc-100 flex flex-col font-sans selection:bg-emerald-500/25 selection:text-emerald-300 relative overflow-x-hidden">
-      {/* Background ambient lighting halos */}
-      <div className="fixed top-0 left-1/4 w-96 h-96 bg-emerald-500/[0.03] rounded-full blur-3xl pointer-events-none" />
-      <div className="fixed top-1/3 right-1/4 w-96 h-96 bg-rose-500/[0.02] rounded-full blur-3xl pointer-events-none" />
-      <div className="fixed bottom-10 left-1/3 w-[500px] h-[500px] bg-emerald-500/[0.02] rounded-full blur-[140px] pointer-events-none" />
-
-      {/* Floating Glass Navigation */}
-      <Navbar />
-
-      {/* Main Content Area */}
-      <main className="flex-1 pb-16">
-        {/* Hero Command Bar & Demo Pills */}
-        <HeroCommandBar />
-
-        {/* Dynamic Product Audit Sections */}
-        {activeProduct && (
-          <>
-            {/* Fake Sale Verdict Card & 90-Day Chart */}
-            <FakeSaleVerdictCard product={activeProduct} />
-
-            {/* Effective Price Comparison Matrix */}
-            <EffectivePriceMatrix product={activeProduct} />
-
-            {/* Retention & Viral Loop (Target Slider & Story Card) */}
-            <RetentionActionBar product={activeProduct} />
-          </>
-        )}
-      </main>
-
-      {/* Consumer-Advocate Ethical Manifesto Footer */}
-      <footer className="border-t border-white/[0.08] bg-[#0c0d10] py-10 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-zinc-500">
-          <div className="flex items-center gap-3">
-            <div className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="font-bold text-zinc-300">
-                DealWise Consumer Protocol • India
-              </p>
-              <p className="text-[11px] text-zinc-500">
-                0 Sponsored Results • 0 Ads • Zero-Bias Ranked
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-4 text-zinc-400">
-            <span>Auditing: Amazon.in</span>
-            <span>•</span>
-            <span>Flipkart</span>
-            <span>•</span>
-            <span>Croma</span>
-            <span>•</span>
-            <span>Myntra</span>
-            <span>•</span>
-            <span>Ajio Luxe</span>
-            <span>•</span>
-            <span>Reliance Digital</span>
-          </div>
-
-          <p className="text-[11px] text-zinc-500">
-            Engineered with strict consumer-first ethics.
-          </p>
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[#F7F6F2] text-[#0B0B0F] flex flex-col font-sans relative overflow-x-hidden">
+        {/* Subtle warm editorial paper ambient washes */}
+        <div className="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+          <div className="absolute -top-[280px] right-[-10%] w-[700px] h-[700px] bg-[#5046E5]/[0.04] rounded-full blur-[160px]" />
+          <div className="absolute top-[45%] left-[-15%] w-[600px] h-[600px] bg-[#059669]/[0.035] rounded-full blur-[160px]" />
         </div>
-      </footer>
 
-      {/* Modals & Overlays */}
-      <StoryShareModal />
-      <AndroidShareSheetModal />
-      <WatchlistDrawer />
-      <Toast />
-    </div>
+        {/* Minimal Floating Navigation */}
+        <Navbar />
+
+        {/* Main View Router */}
+        <AnimatePresence mode="wait">
+          <motion.main
+            key={currentView}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            className="flex-1 relative z-10"
+          >
+            {currentView === 'home' && (
+              <>
+                <HeroSection />
+                <TrendingCategories />
+                <TrendingProducts />
+                <DealsSection />
+                <PriceIntelligencePreview />
+                <WhyPlatform />
+                <HowItWorks />
+                <AboutMission />
+                <CallToAction />
+              </>
+            )}
+
+            {currentView === 'search' && <SearchResultsPage />}
+            {currentView === 'product' && <ProductDetailPage />}
+            {currentView === 'deals' && <DealsPage />}
+            {currentView === 'dashboard' && <UserDashboard />}
+            {currentView === 'admin' && <AdminDashboard />}
+
+            {currentView === 'about' && (
+              <div className="pt-20">
+                <AboutMission />
+                <WhyPlatform />
+                <HowItWorks />
+                <CallToAction />
+              </div>
+            )}
+          </motion.main>
+        </AnimatePresence>
+
+        {/* Footer */}
+        <Footer />
+
+        {/* Global Modals & Toast */}
+        <AuthModal />
+        <PriceAlertModal />
+        <ShareModal />
+        <Toast />
+      </div>
+    </MotionConfig>
   )
 }
